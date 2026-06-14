@@ -1,19 +1,9 @@
 function Login() {
   return (
-    <div>
-      <h1>Login</h1>
-
-      <input
-        type="email"
-        placeholder="Email"
-      />
-
-      <input
-        type="password"
-        placeholder="Password"
-      />
-
-      <button>Login</button>
+    <div className="container mx-auto px-6 py-10">
+      <h1 className="text-4xl font-bold">
+        Login
+      </h1>
     </div>
   );
 }
