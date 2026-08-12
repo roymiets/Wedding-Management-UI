@@ -1,24 +1,117 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { vendors } from "@/data/vendors";
 import MainLayout from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { MapPin, Star, ShieldCheck, Clock3, Sparkles, MessageCircleMore, CheckCircle2 } from "lucide-react";
+
+const serviceHighlights = [
+  {
+    icon: ShieldCheck,
+    title: "Verified service",
+    text: "Trusted by couples for quality and professionalism.",
+  },
+  {
+    icon: Clock3,
+    title: "Fast response",
+    text: "Quick replies and easy coordination for your event plans.",
+  },
+  {
+    icon: Sparkles,
+    title: "Custom packages",
+    text: "Flexible pricing and packages tailored to your wedding vision.",
+  },
+];
+
+const reviews = [
+  {
+    name: "Aanya & Karan",
+    text: "The team absolutely captured our story. From planning to the final shoot, everything felt smooth and premium.",
+  },
+  {
+    name: "Rhea & Ishaan",
+    text: "We loved the attention to detail and how beautifully they understood our style and venue vibe.",
+  },
+  {
+    name: "Sana & Neeraj",
+    text: "Professional, friendly, and incredibly creative. It felt like working with a true wedding partner.",
+  },
+];
 
 function VendorDetails() {
   const { id } = useParams();
+  const vendor = vendors.find((v) => v.id === Number(id));
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    date: "",
+    guests: "",
+    message: "",
+  });
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
-  const vendor = vendors.find(
-    (v) => v.id === Number(id)
-  );
-   console.log(id);
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setError("");
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const { name, email, date, guests, message } = formData;
+
+    if (!name || !email || !date || !guests || !message) {
+      setError("Please fill in all fields before sending your enquiry.");
+      return;
+    }
+
+    if (Number(guests) < 10) {
+      setError("Guest count must be at least 10.");
+      return;
+    }
+
+    const inquiry = {
+      id: `${Date.now()}`,
+      vendorName: vendor.name,
+      category: vendor.category,
+      name,
+      email,
+      date,
+      guests: Number(guests),
+      message,
+      status: "new",
+    };
+
+    const savedInquiries = (() => {
+      try {
+        const stored = localStorage.getItem("shaadihub-inquiries");
+        return stored ? JSON.parse(stored) : [];
+      } catch {
+        return [];
+      }
+    })();
+
+    localStorage.setItem(
+      "shaadihub-inquiries",
+      JSON.stringify([inquiry, ...savedInquiries]),
+    );
+
+    setError("");
+    setSubmitted(true);
+  };
 
   if (!vendor) {
     return (
       <MainLayout>
-        <div className="container mx-auto px-6 py-10">
-          <h1 className="text-3xl font-bold">
-            Vendor Not Found
-          </h1>
+        <div className="container mx-auto px-6 py-16">
+          <div className="rounded-[2rem] border border-dashed border-rose-200 bg-white p-12 text-center">
+            <h1 className="text-3xl font-bold text-slate-900">Vendor not found</h1>
+            <p className="mt-3 text-slate-600">The listed vendor could not be found. Please try another profile.</p>
+          </div>
         </div>
       </MainLayout>
     );
@@ -26,80 +119,240 @@ function VendorDetails() {
 
   return (
     <MainLayout>
-      <div className="container mx-auto px-6 py-10">
+      <div className="bg-gradient-to-b from-rose-50 via-white to-white pb-16">
+        <div className="container mx-auto px-6 py-10">
+          <div className="mb-6 flex items-center gap-2 text-sm text-slate-500">
+            <span>Home</span>
+            <span>/</span>
+            <span>Vendors</span>
+            <span>/</span>
+            <span className="font-medium text-slate-700">{vendor.name}</span>
+          </div>
 
-        <div className="grid lg:grid-cols-2 gap-10">
-
-          {/* Images Section */}
-          <div>
-
-            <img
-              src={vendor.images?.[0]}
-              alt={vendor.name}
-              className="w-full h-[450px] object-cover rounded-xl"
-            />
-
-            <div className="grid grid-cols-3 gap-4 mt-4">
-              {vendor.images?.map((image, index) => (
+          <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <div className="overflow-hidden rounded-[2rem] border border-rose-100 bg-white p-3 shadow-[0_20px_60px_rgba(15,23,42,0.04)]">
                 <img
-                  key={index}
-                  src={image}
-                  alt={`Gallery ${index + 1}`}
-                  className="h-28 w-full object-cover rounded-lg"
+                  src={vendor.images?.[0]}
+                  alt={vendor.name}
+                  className="h-[440px] w-full rounded-[1.5rem] object-cover"
                 />
+              </div>
+
+              <div className="mt-4 grid grid-cols-3 gap-4">
+                {vendor.images?.map((image, index) => (
+                  <div key={index} className="overflow-hidden rounded-[1.2rem] border border-rose-100 bg-white p-1 shadow-sm">
+                    <img
+                      src={image}
+                      alt={`${vendor.name} gallery ${index + 1}`}
+                      className="h-28 w-full rounded-[0.9rem] object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-[2rem] border border-rose-100 bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.04)] md:p-8">
+              <Badge className="rounded-full bg-rose-50 px-3 py-1 text-rose-600 ring-1 ring-rose-100">
+                {vendor.category}
+              </Badge>
+
+              <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-900">
+                {vendor.name}
+              </h1>
+
+              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-600">
+                <span className="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1.5 font-medium text-rose-600 ring-1 ring-rose-100">
+                  <Star className="h-4 w-4 fill-current" />
+                  {vendor.rating}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-rose-500" />
+                  {vendor.city}
+                </span>
+              </div>
+
+              <p className="mt-6 text-base leading-7 text-slate-600">{vendor.description}</p>
+
+              <div className="mt-8 rounded-[1.5rem] border border-rose-100 bg-rose-50/60 p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Starting from</p>
+                <div className="mt-2 flex items-end gap-3">
+                  <span className="text-3xl font-bold text-slate-900">{vendor.price}</span>
+                  <span className="pb-1 text-sm text-slate-500">per package</span>
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button className="h-12 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white hover:from-rose-600 hover:to-pink-600">
+                  Book now
+                </Button>
+                <Button variant="outline" className="h-12 rounded-full border-rose-200 bg-white text-rose-600 hover:bg-rose-50">
+                  <span className="inline-flex items-center gap-2">
+                    <MessageCircleMore className="h-4 w-4" />
+                    Contact vendor
+                  </span>
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <section className="mt-12 rounded-[2rem] border border-rose-100 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.04)] md:p-8">
+            <h2 className="text-2xl font-bold text-slate-900">Why couples choose this vendor</h2>
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
+              {serviceHighlights.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="rounded-[1.5rem] border border-rose-100 bg-rose-50/40 p-5">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-rose-600 ring-1 ring-rose-100">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+                </div>
               ))}
             </div>
+          </section>
 
-          </div>
+          <section className="mt-12 grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="rounded-[2rem] border border-rose-100 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.04)] md:p-8">
+              <h2 className="text-2xl font-bold text-slate-900">Included in the package</h2>
 
-          {/* Details Section */}
-          <div>
-
-            <Badge>
-              {vendor.category}
-            </Badge>
-
-            <h1 className="text-4xl font-bold mt-4">
-              {vendor.name}
-            </h1>
-
-            <p className="mt-3 text-muted-foreground">
-              📍 {vendor.city}
-            </p>
-
-            <p className="mt-3 text-lg">
-              ⭐ {vendor.rating}
-            </p>
-
-            <p className="mt-6 text-gray-700">
-              {vendor.description}
-            </p>
-
-            <div className="mt-8">
-              <h3 className="text-2xl font-bold">
-                {vendor.price}
-              </h3>
+              <ul className="mt-6 space-y-4 text-slate-600">
+                {[
+                  "Pre-wedding consultation and planning session",
+                  "Customized coverage based on your event timeline",
+                  "Professional editing and final delivery timeline",
+                  "Dedicated support during your event coordination",
+                  "High-quality output with a polished premium finish",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-100 text-xs font-bold text-rose-600">
+                      ✓
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="flex gap-4 mt-8">
+            <div className="rounded-[2rem] border border-rose-100 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.04)] md:p-8">
+              <h2 className="text-2xl font-bold text-slate-900">Recent reviews</h2>
 
-              <Button size="lg">
-                Book Now
-              </Button>
+              <div className="mt-6 space-y-5">
+                {reviews.map(({ name, text }) => (
+                  <div key={name} className="rounded-[1.5rem] border border-rose-100 bg-rose-50/40 p-5">
+                    <div className="mb-3 flex items-center gap-1 text-amber-400">
+                      {Array.from({ length: 5 }).map((_, index) => (
+                        <Star key={`${name}-${index}`} className="h-4 w-4 fill-current" />
+                      ))}
+                    </div>
+                    <p className="text-sm leading-6 text-slate-700">“{text}”</p>
+                    <p className="mt-4 text-sm font-semibold text-slate-900">{name}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
 
-              <Button
-                variant="outline"
-                size="lg"
-              >
-                Contact Vendor
-              </Button>
-
+          <section className="mt-12 rounded-[2rem] border border-rose-100 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.04)] md:p-8">
+            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-500">Quick enquiry</p>
+                <h2 className="mt-2 text-3xl font-bold text-slate-900">Request a quote for {vendor.name}</h2>
+              </div>
+              <div className="rounded-full bg-rose-50 px-4 py-2 text-sm font-medium text-rose-600 ring-1 ring-rose-100">
+                Response within 24 hours
+              </div>
             </div>
 
-          </div>
+            {!submitted ? (
+              <form className="mt-8 grid gap-5 md:grid-cols-2" onSubmit={handleSubmit}>
+                <div className="space-y-2">
+                  <label htmlFor="name" className="text-sm font-medium text-slate-700">Full name</label>
+                  <Input
+                    id="name"
+                    name="name"
+                    type="text"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your name"
+                    className="h-11 rounded-xl border-rose-100 bg-rose-50/50"
+                  />
+                </div>
 
+                <div className="space-y-2">
+                  <label htmlFor="email" className="text-sm font-medium text-slate-700">Email address</label>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="you@example.com"
+                    className="h-11 rounded-xl border-rose-100 bg-rose-50/50"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="date" className="text-sm font-medium text-slate-700">Wedding date</label>
+                  <Input
+                    id="date"
+                    name="date"
+                    type="date"
+                    value={formData.date}
+                    onChange={handleChange}
+                    className="h-11 rounded-xl border-rose-100 bg-rose-50/50"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="guests" className="text-sm font-medium text-slate-700">Guest count</label>
+                  <Input
+                    id="guests"
+                    name="guests"
+                    type="number"
+                    min="10"
+                    value={formData.guests}
+                    onChange={handleChange}
+                    placeholder="250"
+                    className="h-11 rounded-xl border-rose-100 bg-rose-50/50"
+                  />
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <label htmlFor="message" className="text-sm font-medium text-slate-700">Tell us about your event</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows="5"
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Tell us your vision, preferred date, venue style, and any special requirements."
+                    className="w-full rounded-xl border border-rose-100 bg-rose-50/50 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-rose-200 focus:ring-3 focus:ring-rose-100"
+                  />
+                </div>
+
+                {error ? (
+                  <div className="md:col-span-2 rounded-[1rem] border border-rose-200 bg-rose-50 p-3 text-sm text-rose-600">
+                    {error}
+                  </div>
+                ) : null}
+
+                <div className="md:col-span-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-slate-500">No payment required for initial inquiry.</p>
+                  <Button type="submit" className="h-11 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white hover:from-rose-600 hover:to-pink-600">
+                    Send enquiry
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div className="mt-8 rounded-[1.5rem] border border-emerald-100 bg-emerald-50/60 p-5 text-emerald-700">
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="h-5 w-5" />
+                  <p className="font-medium">Your enquiry for {vendor.name} has been sent successfully.</p>
+                </div>
+              </div>
+            )}
+          </section>
         </div>
-
       </div>
     </MainLayout>
   );

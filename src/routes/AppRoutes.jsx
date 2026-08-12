@@ -2,38 +2,80 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "@/pages/Home/Home";
 import Vendors from "@/pages/Vendors/Vendors";
-import VendorDetails from "@/pages/vendors/VendorDetails";
+import VendorDetails from "@/pages/Vendors/VendorDetails";
 import Login from "@/pages/Login/Login";
 import Register from "@/pages/Register/Register";
+import ForgotPassword from "@/pages/ForgotPassword/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword/ResetPassword";
+import About from "@/pages/About/About";
+import Contact from "@/pages/Contact/Contact";
+import Wishlist from "@/pages/Wishlist/Wishlist";
+import Dashboard from "@/pages/Dashboard/Dashboard";
+import Compare from "@/pages/Compare/Compare";
+import Inquiries from "@/pages/Inquiries/Inquiries";
+import Profile from "@/pages/Profile/Profile";
+import Quotes from "@/pages/Quotes/Quotes";
+import Payments from "@/pages/Payments/Payments";
+import VendorAdmin from "@/pages/VendorAdmin/VendorAdmin";
+import VendorProfile from "@/pages/VendorAdmin/VendorProfile";
+import VendorLeads from "@/pages/VendorLeads/VendorLeads";
+import VendorLogin from "@/pages/VendorAuth/VendorLogin";
+import VendorRegister from "@/pages/VendorAuth/VendorRegister";
+import AdminLogin from "@/pages/AdminAuth/AdminLogin";
+import AdminDashboard from "@/pages/AdminDashboard/AdminDashboard";
 
 function AppRoutes() {
   return (
     <BrowserRouter>
-     <Routes>
+      <Routes>
         <Route path="/" element={<Home />} />
 
-        <Route
-          path="/vendors"
-          element={<Vendors />}
-        />
+        <Route path="/vendors" element={<Vendors />} />
 
-        <Route
-          path="/vendors/:id"
-          element={<VendorDetails />}
-        />
+        <Route path="/wishlist" element={<Wishlist />} />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+        <Route path="/dashboard" element={<Dashboard />} />
 
-        <Route
-          path="/register"
-          element={<Register />}
-        />
+        <Route path="/profile" element={<Profile />} />
+
+        <Route path="/compare" element={<Compare />} />
+
+        <Route path="/inquiries" element={<Inquiries />} />
+
+        <Route path="/quotes" element={<Quotes />} />
+
+        <Route path="/payments" element={<Payments />} />
+
+        <Route path="/vendor-admin" element={<VendorAdmin />} />
+
+        <Route path="/vendor-leads" element={<VendorLeads />} />
+
+        <Route path="/vendor-profile/:id" element={<VendorProfile />} />
+
+        <Route path="/vendor-profile/new" element={<VendorProfile />} />
+
+        <Route path="/vendors/:id" element={<VendorDetails />} />
+
+        <Route path="/about" element={<About />} />
+
+        <Route path="/contact" element={<Contact />} />
+
+        <Route path="/login" element={<Login />} />
+
+        <Route path="/vendor-login" element={<VendorLogin />} />
+
+        <Route path="/admin-login" element={<AdminLogin />} />
+
+        <Route path="/vendor-register" element={<VendorRegister />} />
+
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
+
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        <Route path="/reset-password" element={<ResetPassword />} />
+
+        <Route path="/register" element={<Register />} />
       </Routes>
-
-
     </BrowserRouter>
   );
 }
