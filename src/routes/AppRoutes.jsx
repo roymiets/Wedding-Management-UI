@@ -23,6 +23,9 @@ import VendorLogin from "@/pages/VendorAuth/VendorLogin";
 import VendorRegister from "@/pages/VendorAuth/VendorRegister";
 import AdminLogin from "@/pages/AdminAuth/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard/AdminDashboard";
+import AdminVendors from "@/pages/Admin/AdminVendors";
+import AdminInquiries from "@/pages/Admin/AdminInquiries";
+import AdminUsers from "@/pages/Admin/AdminUsers";
 
 function AppRoutes() {
   return (
@@ -42,9 +45,15 @@ function AppRoutes() {
 
         <Route path="/inquiries" element={<Inquiries />} />
 
+        <Route path="/vendor-inquiries" element={<Inquiries />} />
+
         <Route path="/quotes" element={<Quotes />} />
 
+        <Route path="/vendor-quotes" element={<Quotes />} />
+
         <Route path="/payments" element={<Payments />} />
+
+        <Route path="/vendor-payments" element={<Payments />} />
 
         <Route path="/vendor-admin" element={<VendorAdmin />} />
 
@@ -69,6 +78,16 @@ function AppRoutes() {
         <Route path="/vendor-register" element={<VendorRegister />} />
 
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
+
+        <Route path="/admin-vendors" element={<AdminVendors />} />
+
+        <Route path="/admin-inquiries" element={<AdminInquiries />} />
+
+        <Route path="/admin-users" element={<AdminUsers />} />
+
+        <Route path="/admin-profile" element={<AdminUsers />} />
+
+        <Route path="/admin-settings" element={<AdminUsers />} />
 
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
